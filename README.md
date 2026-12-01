@@ -25,9 +25,16 @@ Bluetooth audio belongs to your login session. Signing out disconnects the speak
 on the next sign-in nothing reconnects it: GNOME has no setting for this, and the speaker
 doesn't call back on its own.
 
-**Fix:** a small user service, `pebble-reconnect.service`, runs at sign-in. It finds the
-paired device named `Pebble V3` and tries to connect it for about 30 seconds. If the
-speaker is off, it gives up quietly.
+**Fix:** a small user service, `pebble-reconnect.service`, runs at every GNOME sign-in
+(it starts with `gnome-session.target`, not `default.target`: your systemd user manager
+keeps running across a sign-out while any other session of yours is open, so
+`default.target` is reached only once). It finds the paired device named `Pebble V3` and
+tries for about 40 seconds until the speaker shows up as an audio output in the session
+it runs in. "Connected" alone isn't enough, because the session that's going away can
+still hold the speaker for a moment. If the speaker is off, the service gives up quietly.
+
+Optionally, the same service also runs on the GDM login screen (see below), so the
+speaker is connected there too.
 
 ## Install
 
@@ -48,6 +55,20 @@ No root needed: everything goes into your home folder.
 | `bin/pebble-reconnect` | `~/.local/bin/` |
 | `systemd/pebble-reconnect.service` | `~/.config/systemd/user/` (enabled) |
 
+### Also on the login screen (optional, needs root)
+
+```sh
+sudo ./install-login-screen.sh
+```
+
+The login screen runs as its own user (`gdm-greeter`), with its own PipeWire and its own
+systemd user manager. This installs the service for every user, the login screen
+included: `bin/pebble-reconnect` goes to `/usr/local/bin/`, and
+`systemd/login-screen/pebble-reconnect.service` goes to `/etc/systemd/user/` (enabled
+with `systemctl --global`). Your own copy from `install.sh` has the same name and takes
+its place in your session, so it never runs twice. Remove it with
+`sudo ./uninstall-login-screen.sh`.
+
 If you renamed the speaker, add `Environment=PEBBLE_NAME=Your Name` under `[Service]` in
 `~/.config/systemd/user/pebble-reconnect.service`, then run `systemctl --user daemon-reload`.
 
@@ -56,6 +77,8 @@ If you renamed the speaker, add `Environment=PEBBLE_NAME=Your Name` under `[Serv
 - **Volume:** press the volume keys; the sound should change.
 - **Reconnect:** sign out and back in with the speaker on. If it doesn't reconnect, see
   what the service tried: `journalctl --user -u pebble-reconnect -b`
+- **Login screen:** sign out with the speaker on; it should reconnect while the login
+  screen shows (the login screen's own sounds play on it).
 
 ## Uninstall
 

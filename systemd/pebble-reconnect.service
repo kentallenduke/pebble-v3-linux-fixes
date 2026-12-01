@@ -1,6 +1,10 @@
 [Unit]
 Description=Reconnect the Pebble V3 speaker after sign-in
-After=wireplumber.service
+# The user manager outlives a sign-out whenever another session of the user is
+# still open, so default.target is reached only once. gnome-session.target stops
+# and starts with every GNOME sign-in, so this runs again each time.
+PartOf=gnome-session.target
+After=gnome-session.target wireplumber.service
 Wants=wireplumber.service
 
 [Service]
@@ -8,4 +12,4 @@ Type=oneshot
 ExecStart=%h/.local/bin/pebble-reconnect
 
 [Install]
-WantedBy=default.target
+WantedBy=gnome-session.target

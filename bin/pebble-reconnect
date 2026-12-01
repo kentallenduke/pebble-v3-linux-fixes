@@ -1,7 +1,8 @@
 #!/bin/sh
-# Reconnect a paired Creative Pebble V3 after sign-in.
-# Bluetooth audio belongs to the login session, so signing out drops the speaker
-# and nothing reconnects it on the next sign-in. Override the name with PEBBLE_NAME.
+# Reconnect a paired Creative Pebble V3 after sign-in and on the login screen.
+# Bluetooth audio belongs to the session on the seat, so signing out (or the login
+# screen handing over to a new session) drops the speaker and nothing reconnects it.
+# Override the name with PEBBLE_NAME.
 NAME="${PEBBLE_NAME:-Pebble V3}"
 
 sleep 3  # give WirePlumber time to register its Bluetooth audio endpoints
@@ -12,11 +13,23 @@ if [ -z "$addr" ]; then
 	echo "No paired Bluetooth device named '$NAME'"
 	exit 0
 fi
+node="bluez_output.$(echo "$addr" | tr : _)"
 
-for i in 1 2 3 4 5 6; do
-	bluetoothctl info "$addr" | grep -q "Connected: yes" && exit 0
+# "Connected" alone isn't enough: the speaker can still be held by the session that
+# is going away. Done only when this session's PipeWire has the speaker's sink.
+has_sink() { pw-dump 2>/dev/null | grep -q "\"node.name\": \"$node"; }
+connected() { bluetoothctl info "$addr" | grep -q "Connected: yes"; }
+
+for i in 1 2 3 4 5 6 7 8; do
+	has_sink && exit 0
+	if connected && [ "$i" -ge 3 ]; then
+		# Still held elsewhere after a few tries: drop the link and take it.
+		bluetoothctl disconnect "$addr" >/dev/null 2>&1
+		sleep 2
+	fi
 	bluetoothctl connect "$addr" >/dev/null 2>&1
-	sleep 5
+	sleep 4
 done
+has_sink && exit 0
 echo "Could not connect '$NAME' ($addr); is the speaker on?"
 exit 0

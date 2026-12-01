@@ -10,7 +10,7 @@ install -Dm644 systemd/pebble-reconnect.service \
 	"$HOME/.config/systemd/user/pebble-reconnect.service"
 
 systemctl --user daemon-reload
-systemctl --user enable pebble-reconnect.service
+systemctl --user reenable pebble-reconnect.service
 
 echo "Installed. To turn on the volume fix now, run:"
 echo "  systemctl --user restart wireplumber"
