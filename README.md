@@ -12,12 +12,13 @@ the volume level to the speaker and does not turn the sound down itself. The spe
 ignores that level. The on-screen slider moves, but the sound stays the same, and the
 dial on the speaker is the only thing that works.
 
-**Fix:** `wireplumber/51-bt-software-volume.conf` turns Bluetooth hardware volume off,
-so PipeWire lowers the volume in software. Set the speaker's dial fairly high once, then
+**Fix:** `wireplumber/51-bt-software-volume.conf` turns Bluetooth hardware volume off
+for devices named "Pebble V3", so PipeWire lowers the volume in software. Set the speaker's dial fairly high once, then
 use the keyboard volume keys.
 
-This applies to every Bluetooth audio device. With it, headphones that have their own
-volume buttons no longer sync those buttons with the system slider.
+Only the Pebble is matched. Other Bluetooth headphones and speakers keep hardware
+volume: turning it off for all of them left headphones quiet, stuck at their last own
+volume level. If you renamed the speaker, change `device.description` in the file.
 
 ### 2. The speaker doesn't reconnect after signing in
 
