@@ -1,0 +1,11 @@
+[Unit]
+Description=Reconnect the Pebble V3 speaker after sign-in
+After=wireplumber.service
+Wants=wireplumber.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/pebble-reconnect
+
+[Install]
+WantedBy=default.target
