@@ -47,6 +47,9 @@ cd pebble-v3-linux-fixes
 systemctl --user restart wireplumber   # turns on the volume fix now (audio stops for a second)
 ```
 
+Restarting WirePlumber drops the Bluetooth link; turn the speaker off and on, or run
+`bluetoothctl connect <address>`, if it doesn't come back on its own.
+
 No root needed: everything goes into your home folder.
 
 | File | Installed to |
